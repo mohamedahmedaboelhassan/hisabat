@@ -256,6 +256,8 @@
       '</div></section>' +
       '</div>';
 
+    html += (global.Lock ? global.Lock.settingsCard() : '');
+
     html += '<section class="card"><div class="card-head"><h2>عن التطبيق</h2></div>' +
       '<div class="rows">' +
       '<div class="row row-static"><div class="row-main"><div class="row-title">يعمل بدون إنترنت</div><div class="row-meta">التطبيق متخزن على جهازك ويفتح أوفلاين بعد أول زيارة</div></div><span class="badge badge-paid">' + icon('check') + 'مفعّل</span><div></div><div></div></div>' +
