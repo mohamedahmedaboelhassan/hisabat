@@ -536,7 +536,23 @@
 
   /* ---------- التشغيل ---------- */
 
+  function registerSW() {
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () { });
+      });
+    }
+  }
+
   function boot() {
+    /* الـService Worker بيتسجل قبل أي حاجة — حتى لو البرنامج مقفول — عشان الأوفلاين يشتغل */
+    registerSW();
+
+    /* لو البرنامج مقفول: منعرضش أي حاجة غير شاشة القفل، وبعد الفتح نبدأ */
+    if (global.Lock && !global.Lock.isUnlocked()) {
+      global.Lock.afterUnlock(boot);
+      return;
+    }
     if (location.hash === '' || location.hash === '#') {
       location.replace('#/home');
     }
@@ -548,6 +564,8 @@
     document.addEventListener('input', onInput);
     document.addEventListener('click', onDiscountType);
     window.addEventListener('hashchange', render);
+    document.addEventListener('hisabat:unlocked', render);
+    document.addEventListener('hisabat:lock-changed', render);
 
     var menuBtn = $('#menuBtn');
     if (menuBtn) menuBtn.addEventListener('click', menuModal);
@@ -560,12 +578,6 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') UI.closeModal();
     });
-
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () { });
-      });
-    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
