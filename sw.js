@@ -1,14 +1,15 @@
 /* حساباتي — Service Worker: يشتغل أوفلاين ويجيب التحديثات أول ما تكون متصلة */
-const CACHE = 'hisabat-v1.0.0';
+const CACHE = 'hisabat-v1.1.0';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/css/styles.css',
+  './assets/css/styles.css?v=1.1.0',
   './assets/js/format.js',
   './assets/js/store.js',
   './assets/js/ui.js',
+  './assets/js/lock.js?v=1.1.0',
   './assets/js/views-invoices.js',
   './assets/js/views-more.js',
   './assets/js/export.js',
