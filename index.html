@@ -12,7 +12,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="حساباتي">
-<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/styles.css?v=1.1.0">
+<style>html.locked .app,html.locked .scrim,html.locked .toast,html.locked #modalRoot{display:none!important}html.locked .lock{display:flex!important}html.locked body{overflow:hidden}</style>
+<script>document.documentElement.className+=" locked";</script>
 </head>
 <body>
 
@@ -35,6 +37,7 @@
   <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3l18 18M5.5 9.6A13 13 0 0 1 8 8.2M2.5 6.6A17 17 0 0 1 12 3.5c3.6 0 6.9 1.1 9.5 3.1M8.5 13a9 9 0 0 1 2.2-1.1M12 20.5h.01M15.5 13.4A9 9 0 0 1 19 15"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.6" y="10.4" width="14.8" height="10.4" rx="2.3"/><path d="M8.2 10.4V7.7a3.8 3.8 0 0 1 7.6 0v2.7"/><circle cx="12" cy="15.4" r="1.25"/><path d="M12 16.6v1.6"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 20 6v6.2c0 4.6-3.3 8-8 9-4.7-1-8-4.4-8-9V6z"/><path d="M8.6 12.2l2.4 2.3 4.4-4.6"/></symbol>
 </svg>
 
@@ -68,6 +71,7 @@
         <p id="pageSub" class="page-sub"></p>
       </div>
       <div class="topbar-actions">
+        <button class="icon-btn" id="lockBtn" type="button" data-lock-action="lock-now" aria-label="قفل البرنامج" title="قفل البرنامج"><svg class="i"><use href="#i-lock"/></svg></button>
         <a class="pill pill-ok" href="#/settings" title="البيانات محفوظة على جهازك"><svg class="i"><use href="#i-device"/></svg><span>البيانات على جهازك</span></a>
         <a class="btn btn-primary" href="#/invoices/new"><svg class="i"><use href="#i-plus"/></svg><span class="btn-label">فاتورة جديدة</span></a>
       </div>
@@ -88,9 +92,21 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
+<div class="lock" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-card">
+    <div class="lock-head">
+      <span class="lock-mark"><svg class="i"><use href="#i-lock"/></svg></span>
+      <span class="lock-title"><strong id="lockTitle">حساباتي</strong><small id="lockSub">البرنامج مقفول</small></span>
+    </div>
+    <div class="lock-body" id="lockBody"></div>
+  </div>
+  <p class="lock-foot">البيانات على الجهاز ده بس · مفيش سيرفر ومفيش حساب على الإنترنت</p>
+</div>
+
 <script src="assets/js/format.js"></script>
 <script src="assets/js/store.js"></script>
 <script src="assets/js/ui.js"></script>
+<script src="assets/js/lock.js?v=1.1.0"></script>
 <script src="assets/js/views-invoices.js"></script>
 <script src="assets/js/views-more.js"></script>
 <script src="assets/js/export.js"></script>
