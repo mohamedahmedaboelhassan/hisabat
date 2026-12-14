@@ -1,19 +1,20 @@
 /* حساباتي — Service Worker: يشتغل أوفلاين ويجيب التحديثات أول ما تكون متصلة */
-const CACHE = 'hisabat-v1.1.0';
+const CACHE = 'hisabat-v1.2.0';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/css/styles.css?v=1.1.0',
-  './assets/js/format.js?v=1.1.0',
-  './assets/js/store.js?v=1.1.0',
-  './assets/js/ui.js?v=1.1.0',
-  './assets/js/lock.js?v=1.1.0',
-  './assets/js/views-invoices.js?v=1.1.0',
-  './assets/js/views-more.js?v=1.1.0',
-  './assets/js/export.js?v=1.1.0',
-  './assets/js/app.js?v=1.1.0',
+  './assets/css/styles.css?v=1.2.0',
+  './assets/js/format.js?v=1.2.0',
+  './assets/js/store.js?v=1.2.0',
+  './assets/js/ui.js?v=1.2.0',
+  './assets/js/access.js?v=1.2.0',
+  './assets/js/lock.js?v=1.2.0',
+  './assets/js/views-invoices.js?v=1.2.0',
+  './assets/js/views-more.js?v=1.2.0',
+  './assets/js/export.js?v=1.2.0',
+  './assets/js/app.js?v=1.2.0',
   './assets/fonts/cairo-arabic.woff2',
   './assets/fonts/cairo-latin.woff2',
   './assets/icons/favicon.png',
@@ -45,6 +46,12 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // access.json لازم يكون طازة دايمًا — مفيش كاش ولا تخزين
+  if (url.pathname.endsWith('/access.json')) {
+    event.respondWith(fetch(request, { cache: 'no-store' }));
+    return;
+  }
 
   // صفحات التنقل: الشبكة الأول (عشان التحديث يوصل فورًا) والكاش احتياطي أوفلاين
   if (request.mode === 'navigate') {
