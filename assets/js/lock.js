@@ -245,10 +245,21 @@
   function renderLock() {
     var body = document.getElementById('lockBody');
     if (!body) return;
-    var html = state.mode === 'setup' ? setupHtml() : (state.mode === 'forgot' ? forgotHtml() : unlockHtml());
+    var html;
+    if (state.mode === 'setup') html = setupHtml();
+    else if (state.mode === 'forgot') html = forgotHtml();
+    else if (state.mode === 'code') html = (global.Access ? global.Access.codeHtml() : setupHtml());
+    else if (state.mode === 'blocked') html = (global.Access ? global.Access.blockedHtml(state.blockInfo || {}) : '');
+    else html = unlockHtml();
     body.innerHTML = html;
     var sub = document.getElementById('lockSub');
-    if (sub) sub.textContent = state.mode === 'setup' ? 'أول تشغيل — حدد باسورد' : (state.mode === 'forgot' ? 'استعادة الباسورد' : 'البرنامج مقفول');
+    if (sub) {
+      if (state.mode === 'setup') sub.textContent = 'أول تشغيل — حدد باسورد';
+      else if (state.mode === 'forgot') sub.textContent = 'استعادة الباسورد';
+      else if (state.mode === 'code') sub.textContent = 'كود الدخول';
+      else if (state.mode === 'blocked') sub.textContent = 'البرنامج متوقف';
+      else sub.textContent = 'البرنامج مقفول';
+    }
     var inp = body.querySelector('input');
     if (inp) setTimeout(function () { try { inp.focus(); } catch (e) { } }, 80);
   }
@@ -294,6 +305,7 @@
     var list = waiters.slice();
     waiters = [];
     list.forEach(function (fn) { try { fn(); } catch (e) { } });
+    verifyAccess(false);
   }
 
   function lockNow() {
@@ -352,6 +364,44 @@
       }).catch(function () {
         busy(false);
         showErr(form, 'حصل خطأ غير متوقع، جرّب تاني.');
+      });
+      return;
+    }
+
+    if (form.id === 'accessCodeForm') {
+      e.preventDefault();
+      if (!global.Access) { showErr(form, 'تعذّر تحميل طبقة الأكواد. جرّب تحديث الصفحة.'); return; }
+      var codeEl = document.getElementById('accessCode');
+      var btn = document.getElementById('accessSubmit');
+      clearErr(form);
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري التحقق…'; }
+      global.Access.enroll(codeEl ? codeEl.value : '').then(function () {
+        if (global.UI) global.UI.toast('تم تفعيل كود الدخول');
+        state.mode = read() ? 'unlock' : 'setup';
+        renderLock();
+      }).catch(function (err) {
+        if (btn) { btn.disabled = false; btn.textContent = 'تأكيد الكود'; }
+        var m = err && err.message;
+        if (m === 'wrong') showErr(form, 'الكود غلط. راجع الكود واكتبه تاني.');
+        else if (m === 'locked') showErr(form, 'الكود ده متوقف. كلّم صاحب البرنامج.');
+        else if (m === 'short') showErr(form, 'الكود ناقص — اكتب الكود كامل (١٦ حرف).');
+        else showErr(form, 'تعذّر التحقق من الكود. اتأكد من النت وجرّب تاني.');
+      });
+      return;
+    }
+
+    if (form.id === 'accessBindForm') {
+      e.preventDefault();
+      var bindEl = document.getElementById('accessBindCode');
+      clearErr(form);
+      global.Access.enroll(bindEl ? bindEl.value : '').then(function (r) {
+        if (global.UI) { global.UI.closeModal(); global.UI.toast('تم ربط الجهاز بالكود' + (r.label ? ' — ' + r.label : '')); }
+        refreshSettings();
+      }).catch(function (err) {
+        var m = err && err.message;
+        if (m === 'locked') showErr(form, 'الكود ده متوقف.');
+        else if (m === 'short') showErr(form, 'الكود ناقص.');
+        else showErr(form, 'الكود غلط أو تعذّر التحقق. اتأكد من النت والكود.');
       });
       return;
     }
@@ -485,6 +535,38 @@
       return;
     }
 
+    var accEl = e.target.closest && e.target.closest('[data-access-action]');
+    if (accEl) {
+      var accAction = accEl.getAttribute('data-access-action');
+      if (accAction === 'retry') {
+        state.mode = read() ? 'unlock' : 'setup';
+        renderLock();
+        verifyAccess(true);
+        setTimeout(function () { if (state.mode !== 'blocked') verifyAccess(true); }, 200);
+      }
+      if (accAction === 'bind') {
+        if (global.UI) {
+          global.UI.openModal(
+            '<h3>ربط الجهاز بكود</h3>' +
+            '<p>لو معاك كود دخول، اربط الجهاز بيه عشان صاحب البرنامج يقدر يتابعه ويقفله من عنده.</p>' +
+            '<form id="accessBindForm" novalidate>' +
+            '<div class="field"><label for="accessBindCode">كود الدخول</label>' +
+            '<input class="inp" id="accessBindCode" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></div>' +
+            '<p class="lock-err" hidden></p>' +
+            '<div class="modal-actions"><button class="btn btn-primary" type="submit">ربط</button>' +
+            '<button class="btn btn-ghost" type="button" data-action="modal-cancel">إلغاء</button></div>' +
+            '</form>'
+          );
+        }
+      }
+      if (accAction === 'unbind') {
+        if (global.Access) global.Access.unbind();
+        if (global.UI) global.UI.toast('تم فك ربط الكود من الجهاز');
+        refreshSettings();
+      }
+      return;
+    }
+
     var el = e.target.closest && e.target.closest('[data-lock-action]');
     if (!el) return;
     var action = el.getAttribute('data-lock-action');
@@ -528,6 +610,10 @@
 
   /* ================= كارت الإعدادات ================= */
 
+  function esc2(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   function settingsCard() {
     var UI = global.UI, F = global.Fmt;
     var icon = UI ? UI.icon : function () { return ''; };
@@ -544,6 +630,14 @@
         '<span class="badge badge-soft">' + (autoOn ? 'مفعّل' : 'متوقف') + '</span><div></div><div></div></div>';
     }
 
+    var accRow = '';
+    if (global.Access) {
+      var ai = global.Access.bound() ? global.Access.info() : null;
+      accRow = '<div class="row row-static"><div class="row-main"><div class="row-title">كود الدخول</div>' +
+        '<div class="row-meta">' + (ai ? ('الجهاز متقيد بكود' + (ai.label ? ' — ' + esc2(ai.label) : '') + ' · بيتأكد من الكود كل ما تفتح البرنامج') : 'الجهاز مش متقيد بكود — البرنامج بيشتغل بالباسورد المحلي بس') + '</div></div>' +
+        '<span class="badge ' + (ai ? 'badge-paid' : 'badge-unpaid') + '">' + (ai ? 'متقيد' : 'بدون كود') + '</span><div></div><div></div></div>';
+    }
+
     var actions = '';
     if (on) {
       actions = '<button type="button" class="btn btn-soft" data-lock-action="lock-now">' + icon('lock') + 'قفل البرنامج دلوقتي</button>' +
@@ -553,10 +647,14 @@
     } else {
       actions = '<button type="button" class="btn btn-primary" data-lock-action="setup">' + icon('lock') + 'تحديد باسورد</button>';
     }
+    if (global.Access) {
+      var boundNow = global.Access.bound();
+      actions += '<button type="button" class="btn btn-ghost" data-access-action="' + (boundNow ? 'unbind' : 'bind') + '">' + (boundNow ? 'فك ربط الكود' : 'ربط الجهاز بكود') + '</button>';
+    }
 
     return '<section class="card"><div class="card-head"><h2>القفل والباسورد</h2>' +
       '<div class="sub">البرنامج بيفتح بباسورد على الجهاز ده</div></div>' +
-      '<div class="rows">' + rows + '</div>' +
+      '<div class="rows">' + rows + accRow + '</div>' +
       '<div class="form-actions" style="margin-top:14px">' + actions + '</div>' +
       '<p class="lock-hint" style="margin-top:10px">الباسورد متخزن مُهشَّر على الجهاز ده بس — مفيش سيرفر ومفيش نص صريح. لو نسيته مفيش استعادة: الحل الوحيد مسح بيانات البرنامج.</p>' +
       '</section>';
@@ -564,11 +662,46 @@
 
   /* ================= التشغيل ================= */
 
-  function init() {
+  function initialMode() {
+    var rec = read();
+    var acc = global.Access;
+    if (acc && !acc.bound()) {
+      /* جهاز جديد من غير كود: لازم كود دخول الأول. جهاز قديم عليه باسورد بيكمل زي ما هو */
+      return rec ? 'unlock' : 'code';
+    }
+    return rec ? 'unlock' : 'setup';
+  }
+
+  function verifyAccess(force) {
+    var acc = global.Access;
+    if (!acc || !acc.bound()) return;
+    acc.check(force).then(function (res) {
+      if (res && (res.state === 'locked' || res.state === 'removed' || res.state === 'stale')) {
+        blockNow(res);
+      }
+    }).catch(function () { });
+  }
+
+  function blockNow(info) {
+    state.blockInfo = info || {};
+    state.mode = 'blocked';
     state.unlocked = false;
-    state.mode = read() ? 'unlock' : 'setup';
+    if (idleTimer) { clearTimeout(idleTimer); idleTimer = null; }
+    var view = document.getElementById('view');
+    if (view) view.innerHTML = '';
+    var mr = document.getElementById('modalRoot');
+    if (mr) mr.innerHTML = '';
     applyLockedClass(true);
     renderLock();
+    document.dispatchEvent(new CustomEvent('hisabat:locked'));
+  }
+
+  function init() {
+    state.unlocked = false;
+    state.mode = initialMode();
+    applyLockedClass(true);
+    renderLock();
+    verifyAccess(true);
     document.addEventListener('submit', onSubmit);
     document.addEventListener('click', onClick);
     document.addEventListener('pointerdown', touch, true);
@@ -580,6 +713,7 @@
       if (document.hidden) { hiddenAt = Date.now(); return; }
       if (!state.unlocked) return;
       if ((hiddenAt && Date.now() - hiddenAt >= ms) || (Date.now() - lastActivity >= ms)) lockNow();
+      else verifyAccess(false);
     });
   }
 
