@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أكواد الدخول — حساباتي</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{--brand:#0B6B4F;--brand-700:#08503C;--brand-50:#EEF7F3;--ink:#0C1F1A;--ink-2:#3B4F49;--muted:#75887F;--line:#E3EBE7;--bg:#F4F8F6;--danger:#B42318;--danger-50:#FDECEA;--warn:#9A5B06;--warn-50:#FDF4E3;--ok:#067647;--ok-50:#E7F6EE}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
+.wrap{max-width:820px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:21px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(12,31,26,.04)}
+h2{font-size:15.5px;margin:0 0 12px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+input{width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:11px;font-family:inherit;font-size:14px;background:#fff}
+input:focus{outline:none;border-color:#9CCDBB;box-shadow:0 0 0 3px rgba(11,107,79,.12)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:11px;border:1px solid transparent;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;background:#fff;color:var(--ink)}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-ghost{border-color:var(--line);color:var(--ink-2)}
+.btn-danger{background:var(--danger-50);color:var(--danger);border-color:#F6D5D0}
+.btn-sm{height:32px;padding:0 10px;font-size:12.5px;border-radius:9px}
+.btn:disabled{opacity:.5;pointer-events:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.field{margin-bottom:12px}
+.hint{font-size:12px;color:var(--muted)}
+.err{font-size:12.5px;font-weight:600;color:var(--danger);background:var(--danger-50);border-radius:10px;padding:8px 10px;margin:10px 0}
+.ok{font-size:12.5px;color:var(--ok);background:var(--ok-50);border-radius:10px;padding:8px 10px;margin:10px 0}
+.warn{font-size:12.5px;color:var(--warn);background:var(--warn-50);border:1px solid #F3E0BE;border-radius:12px;padding:10px 12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:start;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;color:var(--muted);font-weight:600}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+.b-on{background:var(--ok-50);color:var(--ok)}
+.b-off{background:var(--danger-50);color:var(--danger)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px;letter-spacing:1.5px;direction:ltr;text-align:center;background:var(--brand-50);border:1px dashed #9CCDBB;border-radius:12px;padding:14px;margin:10px 0;user-select:all}
+.hide{display:none!important}
+pre{background:#0C1F1A;color:#D8EDE5;padding:12px;border-radius:12px;overflow:auto;font-size:12px;direction:ltr;text-align:left;max-height:220px}
+ol{padding-inline-start:18px;margin:8px 0;font-size:13px;color:var(--ink-2)}
+code{background:#F2F5F4;padding:1px 5px;border-radius:5px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>أكواد الدخول — حساباتي</h1>
+  <div class="sub">صفحة إدارة: تولّد كود لكل حد تديله البرنامج، وتوقف أي كود في أي وقت.</div>
+
+  <div class="card" id="gate">
+    <h2 id="gateTitle">تحميل…</h2>
+    <div id="gateBody"></div>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="card">
+      <h2>كود جديد</h2>
+      <div class="field"><label for="newLabel">اسم صاحب الكود (لمين)</label><input id="newLabel" placeholder="مثال: مكتب النور / أحمد المحاسب"></div>
+      <div class="actions"><button class="btn btn-primary" id="genBtn">توليد كود</button></div>
+      <div id="newCodeBox" class="hide">
+        <div class="code" id="newCode"></div>
+        <div class="hint">الكود ده بيظهر مرة واحدة بس. ابعته لصاحبه، وهو بيدخله مرة واحدة على جهازه.</div>
+        <div class="actions"><button class="btn btn-ghost btn-sm" id="copyBtn">نسخ الكود</button></div>
+      </div>
+      <div id="genErr"></div>
+    </div>
+
+    <div class="card">
+      <h2>الأكواد</h2>
+      <div id="listBox"><div class="hint">لسه مفيش أكواد.</div></div>
+    </div>
+
+    <div class="card">
+      <h2>نشر التعديلات</h2>
+      <div class="warn" id="publishWarn">لازم تحفظ الملف في الريبو عشان الأكواد تتفعّل على الأجهزة.</div>
+      <div class="actions">
+        <button class="btn btn-primary" id="downloadBtn">تنزيل access.json</button>
+        <button class="btn btn-ghost" id="copyJsonBtn">نسخ محتوى الملف</button>
+      </div>
+      <div class="hint" style="margin-top:12px">أسهل طريقة: نزّل الملف، وبعدين من جيت هاب افتح <code>access.json</code> ← علامة القلم ✏️ ← امسح القديم والصق الجديد ← Commit changes.</div>
+      <div id="jsonBox" class="hide"><pre id="jsonPre"></pre></div>
+
+      <h2 style="margin-top:22px">أو انشر بضغطة (اختياري)</h2>
+      <div class="hint">لو حطيت توكن جيت هاب (Fine-grained token بصلاحية Contents: Read and write على ريبو hisabat بس)، الصفحة هتحدّث الملف لوحدها. التوكن بيتخزن على الجهاز ده بس.</div>
+      <div class="field" style="margin-top:10px"><label for="token">توكن جيت هاب</label><input id="token" type="password" placeholder="github_pat_..." autocomplete="off"></div>
+      <div class="actions"><button class="btn btn-primary" id="publishBtn">تحديث access.json في الريبو</button><button class="btn btn-ghost" id="forgetTokenBtn">حذف التوكن من الجهاز</button></div>
+      <div id="pubMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var REPO = 'mohamedahmedaboelshassan/hisabat';
+  var PATH = 'access.json';
+  var ITER = 210000;
+  var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  var adminHash = null;   // {algo, iter, salt, hash}
+  var data = null;        // access.json content
+  var sha = null;         // fingerprint of admin hash
+
+  /* ---------- تشفير ---------- */
+  var K256 = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+  function sha256(bytes){
+    var h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;
+    var l=bytes.length,total=Math.ceil((l+9)/64)*64,m=new Uint8Array(total);
+    m.set(bytes); m[l]=0x80;
+    var dv=new DataView(m.buffer); dv.setUint32(total-8,Math.floor(l/536870912)); dv.setUint32(total-4,(l*8)>>>0);
+    var w=new Int32Array(64);
+    for(var b=0;b<total;b+=64){
+      var i;
+      for(i=0;i<16;i++) w[i]=dv.getUint32(b+i*4);
+      for(i=16;i<64;i++){var s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);var s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+      var a=h0,bb=h1,c=h2,d=h3,e=h4,f=h5,g=h6,hh=h7;
+      for(i=0;i<64;i++){
+        var S1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g),t1=(hh+S1+ch+K256[i]+w[i])|0;
+        var S0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&bb)^(a&c)^(bb&c),t2=(S0+maj)|0;
+        hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0;
+      }
+      h0=(h0+a)|0;h1=(h1+bb)|0;h2=(h2+c)|0;h3=(h3+d)|0;h4=(h4+e)|0;h5=(h5+f)|0;h6=(h6+g)|0;h7=(h7+hh)|0;
+    }
+    var out=new Uint8Array(32),ov=new DataView(out.buffer);
+    [h0,h1,h2,h3,h4,h5,h6,h7].forEach(function(x,idx){ov.setUint32(idx*4,x>>>0);});
+    return out;
+  }
+  function hmac(key,msg){
+    var k=key.length>64?sha256(key):key,ipad=new Uint8Array(64+msg.length),opad=new Uint8Array(96),i,kb;
+    for(i=0;i<64;i++){kb=i<k.length?k[i]:0;ipad[i]=kb^0x36;opad[i]=kb^0x5c;}
+    ipad.set(msg,64); opad.set(sha256(ipad),64); return sha256(opad);
+  }
+  function pbkdf2js(pw,salt,iter){
+    var p=utf8(pw),msg=new Uint8Array(salt.length+4); msg.set(salt); msg[salt.length+3]=1;
+    var u=hmac(p,msg),t=new Uint8Array(u);
+    for(var i=1;i<iter;i++){u=hmac(p,u);for(var j=0;j<32;j++)t[j]^=u[j];}
+    return t;
+  }
+  function pbkdf2(pw,salt,iter){
+    if (window.crypto && crypto.subtle && window.TextEncoder) {
+      return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),{name:'PBKDF2'},false,['deriveBits'])
+        .then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:iter,hash:'SHA-256'},k,256);})
+        .then(function(bits){return new Uint8Array(bits);})
+        .catch(function(){return pbkdf2js(pw,salt,iter);});
+    }
+    return Promise.resolve(pbkdf2js(pw,salt,iter));
+  }
+  function utf8(str){ if(window.TextEncoder) return new TextEncoder().encode(str); var o=[],i,c; for(i=0;i<str.length;i++){c=str.charCodeAt(i); if(c<0x80)o.push(c); else if(c<0x800)o.push(0xC0|(c>>6),0x80|(c&63)); else o.push(0xE0|(c>>12),0x80|((c>>6)&63),0x80|(c&63));} return new Uint8Array(o);}
+  function toB64(b){var s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s);}
+  function fromB64(s){var x=atob(s||''),o=new Uint8Array(x.length);for(var i=0;i<x.length;i++)o[i]=x.charCodeAt(i);return o;}
+  function hex(b){var s='';for(var i=0;i<b.length;i++)s+=('0'+b[i].toString(16)).slice(-2);return s;}
+  function sha256hex(str){return hex(sha256(utf8(str)));}
+  function randSalt(){var s=new Uint8Array(16);crypto.getRandomValues(s);return s;}
+  function norm(code){return String(code||'').replace(/[^0-9A-Za-z]/g,'').toUpperCase();}
+
+  function makeCode(){
+    var bytes=new Uint8Array(16); crypto.getRandomValues(bytes);
+    var out='';
+    for(var i=0;i<16;i++){ out+=CODE_CHARS[bytes[i]%CODE_CHARS.length]; if(i%4===3&&i<15) out+='-'; }
+    return out;
+  }
+
+  /* ---------- أدوات ---------- */
+  function $(id){return document.getElementById(id);}
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function msg(el,text,cls){el.innerHTML=text?'<div class="'+(cls||'err')+'">'+esc(text)+'</div>':'';}
+
+  function loadAccess(){
+    return fetch(PATH+'?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('http '+r.status);
+      return r.json();
+    });
+  }
+
+  /* ---------- بوابة الأدمن ---------- */
+  function showGate(){
+    if(!data) return;
+    if(!data.admin){
+      $('gateTitle').textContent='أول مرة: حدد كود الأدمن';
+      $('gateBody').innerHTML='<p class="hint">الكود ده بيفتح الصفحة دي بس، وهو اللي بيحمي إدارة الأكواد. متديهوش لحد.</p>'+
+        '<div class="field"><label for="adm1">كود الأدمن</label><input id="adm1" type="password" autocomplete="new-password"></div>'+
+        '<div class="field"><label for="adm2">تأكيد الكود</label><input id="adm2" type="password" autocomplete="new-password"></div>'+
+        '<div class="actions"><button class="btn btn-primary" id="setAdminBtn">حفظ كود الأدمن</button></div><div id="gateErr"></div>';
+      $('setAdminBtn').onclick=function(){
+        var a=$('adm1').value,b=$('adm2').value;
+        if(a.length<6) return msg($('gateErr'),'الكود قصير — ٦ حروف على الأقل.');
+        if(a!==b) return msg($('gateErr'),'الكود والتأكيد مش زي بعض.');
+        var salt=randSalt();
+        pbkdf2(a,salt,ITER).then(function(out){
+          adminHash={algo:'pbkdf2-sha256',iter:ITER,salt:toB64(salt),hash:toB64(out),createdAt:new Date().toISOString()};
+          data.admin=adminHash;
+          openPanel();
+        });
+      };
+    } else {
+      $('gateTitle').textContent='ادخل كود الأدمن';
+      $('gateBody').innerHTML='<div class="field"><label for="adm">كود الأدمن</label><input id="adm" type="password" autocomplete="current-password"></div>'+
+        '<div class="actions"><button class="btn btn-primary" id="loginBtn">دخول</button></div><div id="gateErr"></div>';
+      var go=function(){
+        var v=$('adm').value||'';
+        pbkdf2(v,fromB64(data.admin.salt),data.admin.iter||ITER).then(function(out){
+          if(toB64(out)!==String(data.admin.hash||'')) return msg($('gateErr'),'كود الأدمن غلط.');
+          openPanel();
+        });
+      };
+      $('loginBtn').onclick=go;
+      $('adm').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+    }
+  }
+
+  /* ---------- اللوحة ---------- */
+  function openPanel(){
+    $('gate').classList.add('hide');
+    $('panel').classList.remove('hide');
+    renderList();
+  }
+
+  function renderList(){
+    var codes=data.codes||{}, keys=Object.keys(codes);
+    if(!keys.length){ $('listBox').innerHTML='<div class="hint">لسه مفيش أكواد. ولّد كود من فوق.</div>'; return; }
+    var rows=keys.map(function(k){
+      var e=codes[k];
+      return '<tr><td>'+esc(e.label||'—')+'<div class="hint" style="font-size:11px;direction:ltr;text-align:start">'+esc(k.slice(0,12))+'…</div></td>'+
+        '<td><span class="badge '+(e.locked?'b-off':'b-on')+'">'+(e.locked?'متوقف':'شغال')+'</span></td>'+
+        '<td><button class="btn btn-sm '+(e.locked?'btn-primary':'btn-danger')+'" data-toggle="'+esc(k)+'">'+(e.locked?'تشغيل':'إيقاف')+'</button> '+
+        '<button class="btn btn-sm btn-ghost" data-del="'+esc(k)+'">حذف</button></td></tr>';
+    }).join('');
+    $('listBox').innerHTML='<table><thead><tr><th>الاسم</th><th>الحالة</th><th></th></tr></thead><tbody>'+rows+'</tbody></table>';
+    Array.prototype.forEach.call($('listBox').querySelectorAll('[data-toggle]'),function(b){
+      b.onclick=function(){
+        var k=b.getAttribute('data-toggle');
+        data.codes[k].locked=!data.codes[k].locked;
+        renderList();
+      };
+    });
+    Array.prototype.forEach.call($('listBox').querySelectorAll('[data-del]'),function(b){
+      b.onclick=function(){
+        var k=b.getAttribute('data-del');
+        if(!confirm('حذف الكود نهائيًا؟ الجهاز اللي عليه هيقف.')) return;
+        delete data.codes[k];
+        renderList();
+      };
+    });
+  }
+
+  function currentJson(){
+    var out={version:1,updatedAt:new Date().toISOString(),admin:data.admin,codes:data.codes||{}};
+    return JSON.stringify(out,null,2)+'\n';
+  }
+
+  $('genBtn').onclick=function(){
+    var label=$('newLabel').value.trim();
+    if(!label) return msg($('genErr'),'اكتب اسم صاحب الكود الأول.');
+    msg($('genErr'),'');
+    var code=makeCode(), n=norm(code), salt=randSalt();
+    pbkdf2(n,salt,ITER).then(function(out){
+      var key=sha256hex(n);
+      data.codes=data.codes||{};
+      data.codes[key]={label:label,algo:'pbkdf2-sha256',iter:ITER,salt:toB64(salt),hash:toB64(out),locked:false,createdAt:new Date().toISOString()};
+      $('newCode').textContent=code;
+      $('newCodeBox').classList.remove('hide');
+      $('newLabel').value='';
+      renderList();
+    });
+  };
+
+  $('copyBtn').onclick=function(){
+    var t=$('newCode').textContent;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){
+      msg($('genErr'),'اتنسخ.','ok');
+    }).catch(function(){ msg($('genErr'),'انسخه بإيدك: '+t,'ok'); });
+  };
+
+  $('downloadBtn').onclick=function(){
+    var blob=new Blob([currentJson()],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='access.json';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+  };
+
+  $('copyJsonBtn').onclick=function(){
+    $('jsonPre').textContent=currentJson();
+    $('jsonBox').classList.remove('hide');
+    (navigator.clipboard?navigator.clipboard.writeText($('jsonPre').textContent):Promise.reject()).then(function(){
+      msg($('pubMsg'),'اتنسخ. الصقه في access.json على جيت هاب.','ok');
+    }).catch(function(){});
+  };
+
+  $('token').value=localStorage.getItem('hisabat.admin.token')||'';
+  $('forgetTokenBtn').onclick=function(){ localStorage.removeItem('hisabat.admin.token'); $('token').value=''; msg($('pubMsg'),'اتحذف من الجهاز.','ok'); };
+
+  $('publishBtn').onclick=function(){
+    var tok=$('token').value.trim();
+    if(!tok) return msg($('pubMsg'),'حط التوكن الأول.');
+    localStorage.setItem('hisabat.admin.token',tok);
+    msg($('pubMsg'),'جاري النشر…','ok');
+    var api='https://api.github.com/repos/'+REPO+'/contents/'+PATH;
+    fetch(api,{headers:{Authorization:'Bearer '+tok,'Accept':'application/vnd.github+json'}})
+      .then(function(r){ if(!r.ok) throw new Error('قراءة الملف فشلت ('+r.status+')'); return r.json(); })
+      .then(function(cur){
+        return fetch(api,{method:'PUT',headers:{Authorization:'Bearer '+tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},
+          body:JSON.stringify({message:'تحديث أكواد الدخول',content:btoa(unescape(encodeURIComponent(currentJson()))),sha:cur.sha,branch:'main'})});
+      })
+      .then(function(r){ if(!r.ok) throw new Error('النشر فشل ('+r.status+')'); return r.json(); })
+      .then(function(){ msg($('pubMsg'),'تم النشر. الأجهزة هتقرا التحديث في أول فتحة جاية.','ok'); })
+      .catch(function(e){ msg($('pubMsg'),e.message||'حصل خطأ'); });
+  };
+
+  /* ---------- بدء ---------- */
+  loadAccess().then(function(d){
+    data=d||{version:1,codes:{},admin:null};
+    data.codes=data.codes||{};
+    showGate();
+  }).catch(function(e){
+    $('gateTitle').textContent='تعذّر تحميل access.json';
+    $('gateBody').innerHTML='<p class="hint">اتأكد إنك فاتح الصفحة من لينك البرنامج وإن النت شغال. ('+esc(e.message||'')+')</p>';
+  });
+})();
+</script>
+</body>
+</html>
