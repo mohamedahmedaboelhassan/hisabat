@@ -1,0 +1,77 @@
+/* حساباتي — Service Worker: يشتغل أوفلاين ويجيب التحديثات أول ما تكون متصلة */
+const CACHE = 'hisabat-v1.0.0';
+
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './assets/css/styles.css',
+  './assets/js/format.js',
+  './assets/js/store.js',
+  './assets/js/ui.js',
+  './assets/js/views-invoices.js',
+  './assets/js/views-more.js',
+  './assets/js/export.js',
+  './assets/js/app.js',
+  './assets/fonts/cairo-arabic.woff2',
+  './assets/fonts/cairo-latin.woff2',
+  './assets/icons/favicon.png',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png',
+  './assets/icons/icon-maskable-512.png',
+  './assets/icons/apple-touch-icon.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // صفحات التنقل: الشبكة الأول (عشان التحديث يوصل فورًا) والكاش احتياطي أوفلاين
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put('./index.html', copy));
+          return response;
+        })
+        .catch(() => caches.match('./index.html').then((hit) => hit || caches.match('./')))
+    );
+    return;
+  }
+
+  // الملفات الثابتة: الكاش الأول مع تحديث في الخلفية
+  event.respondWith(
+    caches.match(request).then((hit) => {
+      const network = fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => hit);
+      return hit || network;
+    })
+  );
+});

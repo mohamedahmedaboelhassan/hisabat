@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حساباتي — إدارة حسابات المشاريع الصغيرة</title>
+<meta name="description" content="برنامج حسابات بسيط: فواتير، مصروفات، عملاء وتقرير أرباح شهري. بياناتك محفوظة على جهازك ويعمل بدون إنترنت.">
+<meta name="theme-color" content="#0B6B4F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.png" sizes="64x64">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حساباتي">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.6 12 3.5l9 7.1V20a1 1 0 0 1-1 1h-5.2v-6.2H9.2V21H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-invoice" viewBox="0 0 24 24"><path d="M6 2.5h9.2L19.5 7v14.5H6zM15 2.8V7.4h4.2M8.6 11.4h8.4M8.6 15h8.4M8.6 18.3h5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h12.2a2 2 0 0 1 2 2v.7M3.5 7.5v10a2 2 0 0 0 2 2h14.4a1.6 1.6 0 0 0 1.6-1.6v-7.4a1.6 1.6 0 0 0-1.6-1.6H4.9"/><circle cx="16.6" cy="14.4" r="1.2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c0-3.4 2.8-5.6 6.2-5.6s6.2 2.2 6.2 5.6M16.4 5.2a3.2 3.2 0 0 1 0 6.2M18 14.7c2.1.6 3.4 2.3 3.4 4.6"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M7.6 16.5V12M11.8 16.5V8.5M16 16.5v-3.2M20.2 16.5V6.8"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 12H2.1M21.9 12h-2.4M6.7 6.7 5 5M19 19l-1.7-1.7M17.3 6.7 19 5M5 19l1.7-1.7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.6h5V7M6.4 7l1 13.4h9.2L17.6 7M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l11-11-4-4L4 16zM14.5 5.5l4 4"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8.5V3.5h10v5M7 17H4.5V9.5h15V17H17M7 13.5h10v7H7z"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7.6 10.5 12 15l4.4-4.5M4.5 18.5v2h15v-2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.8 9.4 17.6 19.5 6.8"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.6"/><path d="M16 16l4.4 4.4"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24"><path d="M3 3l18 18M5.5 9.6A13 13 0 0 1 8 8.2M2.5 6.6A17 17 0 0 1 12 3.5c3.6 0 6.9 1.1 9.5 3.1M8.5 13a9 9 0 0 1 2.2-1.1M12 20.5h.01M15.5 13.4A9 9 0 0 1 19 15"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.8 20 6v6.2c0 4.6-3.3 8-8 9-4.7-1-8-4.4-8-9V6z"/><path d="M8.6 12.2l2.4 2.3 4.4-4.6"/></symbol>
+</svg>
+
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark"><svg class="i"><use href="#i-invoice"/></svg></span>
+      <span class="brand-text">
+        <strong>حساباتي</strong>
+        <small>إدارة حسابات المشاريع الصغيرة</small>
+      </span>
+    </div>
+    <nav class="nav" aria-label="أقسام البرنامج">
+      <a class="nav-item" href="#/home" data-nav="home"><svg class="i"><use href="#i-home"/></svg><span>الرئيسية</span></a>
+      <a class="nav-item" href="#/invoices" data-nav="invoices"><svg class="i"><use href="#i-invoice"/></svg><span>الفواتير</span></a>
+      <a class="nav-item" href="#/expenses" data-nav="expenses"><svg class="i"><use href="#i-wallet"/></svg><span>المصروفات</span></a>
+      <a class="nav-item" href="#/customers" data-nav="customers"><svg class="i"><use href="#i-users"/></svg><span>العملاء</span></a>
+      <a class="nav-item" href="#/report" data-nav="report"><svg class="i"><use href="#i-chart"/></svg><span>التقرير الشهري</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <a class="nav-item small" href="#/settings" data-nav="settings"><svg class="i"><use href="#i-settings"/></svg><span>الإعدادات والنسخ الاحتياطي</span></a>
+      <p class="store-note"><svg class="i"><use href="#i-device"/></svg> بياناتك محفوظة على هذا الجهاز فقط</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn" aria-label="القائمة"><svg class="i"><use href="#i-menu"/></svg></button>
+      <div class="topbar-head">
+        <h1 id="pageTitle">الرئيسية</h1>
+        <p id="pageSub" class="page-sub"></p>
+      </div>
+      <div class="topbar-actions">
+        <a class="pill pill-ok" href="#/settings" title="البيانات محفوظة على جهازك"><svg class="i"><use href="#i-device"/></svg><span>البيانات على جهازك</span></a>
+        <a class="btn btn-primary" href="#/invoices/new"><svg class="i"><use href="#i-plus"/></svg><span class="btn-label">فاتورة جديدة</span></a>
+      </div>
+    </header>
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="التنقل السريع">
+    <a href="#/home" data-nav="home"><svg class="i"><use href="#i-home"/></svg><span>الرئيسية</span></a>
+    <a href="#/invoices" data-nav="invoices"><svg class="i"><use href="#i-invoice"/></svg><span>الفواتير</span></a>
+    <a href="#/expenses" data-nav="expenses"><svg class="i"><use href="#i-wallet"/></svg><span>المصروفات</span></a>
+    <a href="#/customers" data-nav="customers"><svg class="i"><use href="#i-users"/></svg><span>العملاء</span></a>
+    <a href="#/report" data-nav="report"><svg class="i"><use href="#i-chart"/></svg><span>التقرير</span></a>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<script src="assets/js/format.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/views-invoices.js"></script>
+<script src="assets/js/views-more.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

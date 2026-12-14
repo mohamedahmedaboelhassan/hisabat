@@ -1,0 +1,56 @@
+{
+  "name": "حساباتي — إدارة حسابات المشاريع الصغيرة",
+  "short_name": "حساباتي",
+  "description": "برنامج حسابات عربي بسيط: فواتير، مصروفات، عملاء، تقرير أرباح شهري، ضريبة القيمة المضافة وأعمار الديون. بياناتك على جهازك ويعمل بدون إنترنت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "/hisabat/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F4F8F6",
+  "theme_color": "#0B6B4F",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "فاتورة جديدة",
+      "short_name": "فاتورة",
+      "url": "./index.html#/invoices/new",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "تسجيل مصروف",
+      "short_name": "مصروف",
+      "url": "./index.html#/expenses",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "التقرير الشهري",
+      "short_name": "التقرير",
+      "url": "./index.html#/report",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
