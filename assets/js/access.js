@@ -164,7 +164,8 @@
   /* ---------- واجهة: شاشة الكود ---------- */
 
   function codeHtml() {
-    return '<p class="lock-lead">البرنامج محتاج كود دخول. خد الكود من صاحب البرنامج واكتبه هنا — مرة واحدة بس على الجهاز ده.</p>' +
+    return '<div style="background:#eaf4ee;border:1px solid #c3ddcf;border-radius:10px;padding:10px 12px;margin:0 0 12px;text-align:center;font-size:13px;color:#0f3d2e">للعرض التجريبي استخدم الكود:<br><b dir="ltr" style="font-size:17px;letter-spacing:1.5px">HISA-DEMO-2026</b></div>' +
+      '<p class="lock-lead">البرنامج محتاج كود دخول. خد الكود من صاحب البرنامج واكتبه هنا — مرة واحدة بس على الجهاز ده.</p>' +
       '<form id="accessCodeForm" novalidate>' +
       '<div class="field"><label for="accessCode">كود الدخول</label>' +
       '<input class="inp code" id="accessCode" inputmode="text" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX"></div>' +
