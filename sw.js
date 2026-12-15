@@ -1,5 +1,5 @@
 /* حساباتي — Service Worker: يشتغل أوفلاين ويجيب التحديثات أول ما تكون متصلة */
-const CACHE = 'hisabat-v1.2.0';
+const CACHE = 'hisabat-v1.2.1';
 
 const ASSETS = [
   './',
