@@ -1,6 +1,14 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-14T21:32:00Z",
+  "updatedAt": "2026-12-15T12:12:00Z",
   "admin": null,
-  "codes": {}
+  "codes": {
+    "0f89f461963efb10a6bdcb0339e32646bd41a8d402b62a82e36faa813336abe5": {
+      "label": "عرض تجريبي",
+      "salt": "7+0pS+IHrGGuXQf2rnjmIw==",
+      "iter": 210000,
+      "hash": "thTpiYv4qMl5bRlycPqAouUt5PWjCmJMGJVqToMAWyE=",
+      "locked": false
+    }
+  }
 }
